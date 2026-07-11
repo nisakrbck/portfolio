@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kübra Nisa Karabacak | Fullstack Portfolyo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">Kübra Nisa Karabacak</p>
+          <h1>Bilgisayar Mühendisliği Mezunu • Fullstack Geliştirici</h1>
+          <p class="hero-copy">
+            Fullstack geliştirme, AI destekli veri analizi ve teknik dokümantasyon alanlarında deneyimliyim.
+            Modern web uygulamaları ve kullanıcı odaklı arayüzler tasarlıyorum.
+          </p>
+        </div>
+        <div class="hero-card">
+          <h2>Hızlı seçimler</h2>
+          <div class="chip-row">
+            <button class="chip" data-key="about">Hakkımda</button>
+            <button class="chip" data-key="experience">Deneyim</button>
+            <button class="chip" data-key="projects">Projeler</button>
+            <button class="chip" data-key="education">Eğitim</button>
+            <button class="chip" data-key="skills">Yetenekler</button>
+            <button class="chip" data-key="contact">İletişim</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="chat-card">
+        <div class="chat-header">
+          <div class="avatar">AI</div>
+          <div>
+            <h3>Portfolyo Asistanı</h3>
+            <p>Ben sana hakkında, projelerim ve iletişim bilgileri hakkında yardımcı oluyorum.</p>
+          </div>
+        </div>
+
+        <div id="chatMessages" class="chat-messages"></div>
+
+        <form id="chatForm" class="chat-form">
+          <input
+            id="chatInput"
+            type="text"
+            placeholder="Bir şey sor..."
+            autocomplete="off"
+          />
+          <button type="submit">Gönder</button>
+        </form>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
