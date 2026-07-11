@@ -47,6 +47,33 @@
 
         <div id="chatMessages" class="chat-messages"></div>
 
+        <div class="ai-settings">
+          <div class="ai-settings-title">Qwen AI ayarı</div>
+          <div class="ai-settings-row">
+            <input
+              id="qwenEndpoint"
+              type="text"
+              placeholder="https://router.huggingface.co/v1/chat/completions"
+              autocomplete="off"
+            />
+            <input
+              id="qwenModel"
+              type="text"
+              placeholder="Qwen/Qwen2.5-7B-Instruct"
+              autocomplete="off"
+            />
+          </div>
+          <input
+            id="qwenApiKey"
+            type="password"
+            placeholder="API anahtarı (isteğe bağlı)"
+            autocomplete="off"
+          />
+          <p class="settings-help">
+            Bu alanları doldurursan asistan Qwen ile çalışır; boşsa portfolyo bilgileriyle cevap verir.
+          </p>
+        </div>
+
         <form id="chatForm" class="chat-form">
           <input
             id="chatInput"

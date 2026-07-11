@@ -1,6 +1,9 @@
 const chatMessages = document.getElementById('chatMessages');
 const chatForm = document.getElementById('chatForm');
 const chatInput = document.getElementById('chatInput');
+const qwenEndpointInput = document.getElementById('qwenEndpoint');
+const qwenModelInput = document.getElementById('qwenModel');
+const qwenApiKeyInput = document.getElementById('qwenApiKey');
 
 const profile = {
   name: 'Kübra Nisa Karabacak',
@@ -51,6 +54,18 @@ function addMessage(text, sender) {
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
+function saveQwenSettings() {
+  localStorage.setItem('qwenEndpoint', qwenEndpointInput.value.trim());
+  localStorage.setItem('qwenModel', qwenModelInput.value.trim());
+  localStorage.setItem('qwenApiKey', qwenApiKeyInput.value.trim());
+}
+
+function loadQwenSettings() {
+  qwenEndpointInput.value = localStorage.getItem('qwenEndpoint') || '';
+  qwenModelInput.value = localStorage.getItem('qwenModel') || 'Qwen/Qwen2.5-7B-Instruct';
+  qwenApiKeyInput.value = localStorage.getItem('qwenApiKey') || '';
+}
+
 function normalizeText(text) {
   return text
     .toLowerCase()
@@ -73,7 +88,7 @@ function choose(responses) {
   return responses[Math.floor(Math.random() * responses.length)];
 }
 
-function getBotReply(input) {
+function getLocalReply(input) {
   const text = normalizeText(input);
 
   const categories = [
@@ -136,7 +151,49 @@ function getBotReply(input) {
   return `Benim AI destekli chatbotum şu an daha iyi anlamaya çalışıyor. ${profile.title} ile ilgili sorular sorabilir veya “Projeler”, “Yetenekler”, “Deneyim” gibi konuları açabilirsin.`;
 }
 
-function handleSubmit(event) {
+async function getBotReply(input) {
+  const endpoint = qwenEndpointInput.value.trim();
+  const model = qwenModelInput.value.trim();
+  const apiKey = qwenApiKeyInput.value.trim();
+
+  if (endpoint && model) {
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {})
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            {
+              role: 'system',
+              content: `Sen ${profile.name} için tasarlanmış bir portfolyo asistanısın. Kısa, net ve yardımsever cevap ver. Kullanıcıya portfolyo, projeler, deneyim, eğitim, yetenekler ve iletişim bilgileri hakkında bilgi ver.`
+            },
+            { role: 'user', content: input }
+          ],
+          temperature: 0.7,
+          max_tokens: 220
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const reply = data.choices?.[0]?.message?.content?.trim();
+        if (reply) {
+          return reply;
+        }
+      }
+    } catch (error) {
+      console.warn('Qwen request failed, using fallback replies:', error);
+    }
+  }
+
+  return getLocalReply(input);
+}
+
+async function handleSubmit(event) {
   event.preventDefault();
   const value = chatInput.value.trim();
   if (!value) return;
@@ -144,9 +201,11 @@ function handleSubmit(event) {
   addMessage(value, 'user');
   chatInput.value = '';
 
-  setTimeout(() => {
-    addMessage(getBotReply(value), 'bot');
-  }, 500);
+  saveQwenSettings();
+
+  addMessage('Düşünüyorum…', 'bot');
+  const reply = await getBotReply(value);
+  chatMessages.lastChild.textContent = reply;
 }
 
 document.querySelectorAll('.chip').forEach((chip) => {
@@ -168,6 +227,12 @@ document.querySelectorAll('.chip').forEach((chip) => {
   });
 });
 
-chatForm.addEventListener('submit', handleSubmit);
+[qwenEndpointInput, qwenModelInput, qwenApiKeyInput].forEach((input) => {
+  input.addEventListener('change', saveQwenSettings);
+  input.addEventListener('blur', saveQwenSettings);
+});
 
-addMessage('Merhaba! Ben senin portfolyo asistanınım. Bana “Hakkımda”, “Deneyim”, “Projeler”, “Eğitim”, “Yetenekler” veya “İletişim” yazabilirsin.', 'bot');
+chatForm.addEventListener('submit', handleSubmit);
+loadQwenSettings();
+
+addMessage('Merhaba! Ben senin portfolyo asistanınım. Bana “Hakkımda”, “Deneyim”, “Projeler”, “Eğitim”, “Yetenekler” veya “İletişim” yazabilirsin. Qwen ayarlarını eklediğinde daha güçlü cevaplar verebilirim.', 'bot');
